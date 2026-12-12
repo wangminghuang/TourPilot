@@ -325,6 +325,6 @@ docker build --build-arg VITE_API_BASE_URL=https://api.example.com/api -t tourpi
 
 ## License
 
-本项目基于 [MIT License](LICENSE) 开源，Copyright (c) 2026 Minghuang Wang。
+本项目基于 [MIT License](LICENSE) 开源，Copyright (c) 2026 Minghuang Wang, Zhang Jinge。
 
 你可以自由使用、修改、分发本项目代码，包括商业用途，但需保留版权声明与许可声明；软件按“原样”提供，不附带任何明示或暗示的担保。
