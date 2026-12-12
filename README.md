@@ -1,10 +1,6 @@
-# TourPilot（ClassTrack）
+# TourPilot
 
 面向中小旅行社的业务全流程管理系统，覆盖 **客户 → 线路 → 导游 → 团组 → 订单 → 费用 → 报表** 的完整闭环，内置基于角色的访问控制（RBAC）。前后端分离，前端 React 19 + React Router v7，后端 Flask + PostgreSQL。
-
-> 仓库名 `TourPilot`，代码内标识仍为 `ClassTrack`（`package.json` 的 `name`、Docker/IDE 配置沿用旧名），两者是同一个项目。
-
----
 
 ## 目录
 
@@ -21,8 +17,6 @@
 - [Docker 部署](#docker-部署)
 - [已知问题](#已知问题)
 - [安全说明](#安全说明)
-
----
 
 ## 功能模块
 
@@ -350,8 +344,6 @@ docker build --build-arg VITE_API_BASE_URL=https://api.example.com/api -t tourpi
 - 演示账号（`admin/123456` 等）仅用于本地开发，上线前删除或改密；
 - 生产环境建议在 Flask 前加 Nginx 反向代理并启用 HTTPS，Session Cookie 设置 `Secure` / `SameSite`；
 - 请勿将数据库连接串、密钥等提交进仓库，统一走环境变量。
-
----
 
 ## License
 

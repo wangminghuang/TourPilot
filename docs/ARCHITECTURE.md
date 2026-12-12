@@ -1,4 +1,4 @@
-# TourPilot（ClassTrack）项目架构与功能说明文档
+# TourPilot 项目架构与功能说明文档
 
 > 一款面向旅行社业务全流程的轻量级管理系统，覆盖客户、线路、导游、团组、订单、费用、报表等核心模块，采用前后端分离架构，支持基于角色的权限控制（RBAC）。
 
@@ -8,7 +8,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 项目名称 | ClassTrack / TourPilot |
+| 项目名称 | TourPilot |
 | 项目定位 | 旅行社业务管理系统（SaaS 形态） |
 | 架构模式 | 前后端分离 + RESTful API |
 | 前端技术 | React 19 + React Router v7 + TypeScript + TailwindCSS + shadcn/ui |
