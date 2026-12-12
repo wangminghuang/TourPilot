@@ -33,20 +33,13 @@
 | 用户管理 | `/users` | 账号增删、角色分配、角色职责汇总（仅管理员） |
 | 登录 | `/login` | 账号密码登录，Session 保持，登录/退出带全局加载动画 |
 
-业务流转主线：
+业务流转主线（客户 → 线路 → 团组 → 订单 / 费用 → 报表）：
 
-```mermaid
-flowchart LR
-  A[客户建档] --> B[线路维护]
-  B --> C[排期开班<br/>团组]
-  D[导游档案] -->|指派/更换| C
-  A --> E[下单]
-  C --> E
-  E --> F[收款与尾款]
-  C --> G[费用登记]
-  E --> H[报表: 收入]
-  G --> H
-```
+1. 销售建立客户档案，计调维护线路（目的地、天数、成人/儿童价）；
+2. 计调按线路排期开班，生成团组，并指派或后续更换导游；
+3. 销售为客户下单，系统按人数与线路价格算出应收、已收与尾款；
+4. 团组执行过程中，财务按团组登记费用；订单可取消并可选扣手续费；
+5. 报表中心汇总成团量、线路热度、客户消费与“收入 − 支出”的团组利润。
 
 ## 角色与权限
 
@@ -91,29 +84,14 @@ flowchart LR
 
 ## 系统架构
 
-```mermaid
-flowchart TB
-  subgraph Browser["浏览器（Client）"]
-    UI["UI 组件层<br/>shadcn/ui · Radix · lucide"]
-    RT["路由层<br/>app/routes 文件式路由"]
-    DL["数据加载层<br/>loader · data-loader.ts · actions.ts"]
-    AX["API 客户端<br/>axios · lib/api.ts"]
-    UI --> RT --> DL --> AX
-  end
+请求链路为“浏览器 → Flask（5001）→ PostgreSQL”，两端通过携带 Cookie 的 JSON 接口通信：
 
-  AX -->|"HTTP / JSON + Cookie<br/>/api/*"| FL
-
-  subgraph Server["Flask 应用（5001）"]
-    FL["路由层<br/>routes/auth.py · routes/api.py"]
-    AU["鉴权与权限<br/>auth.py · permissions.py"]
-    SV["服务层<br/>services/crud · orders · groups"]
-    RP["数据访问层<br/>repositories/queries.py"]
-    DB["连接与事务<br/>database.py"]
-    FL --> AU --> SV --> RP --> DB
-  end
-
-  DB -->|psycopg2| PG[("PostgreSQL<br/>users · customers · routes · guides<br/>tour_groups · orders · expenses")]
-```
+- **浏览器端（React 19 + React Router v7）**：`app/routes` 文件式路由 → `lib/data-loader.ts` / `lib/actions.ts` 负责装载与提交 → `lib/api.ts`（axios，`withCredentials: true`）发起请求；UI 由 shadcn/ui + Radix + lucide 组成。
+- **接口层**：`/api/auth/*`（登录、退出、当前用户）与 `/api/*`（业务接口）两个 Blueprint，跨域白名单来自 `CORS_ORIGINS`，会话用 Flask Session（Cookie + `SECRET_KEY` 签名）。
+- **鉴权与权限**：`auth.py` 负责从 Session 还原当前用户，`permissions.py` 提供角色 → 权限点映射与 `permission_required` 装饰器。
+- **服务层**：`services/crud.py`、`services/orders.py`、`services/groups.py` 承载业务规则（金额计算、取消扣费、换导游、团组取消联动）。
+- **数据访问层**：`repositories/queries.py` 集中全部 SQL，`database.py` 管理连接、事务与类型序列化。
+- **数据库**：PostgreSQL 七张业务表（users、customers、routes、guides、tour_groups、orders、expenses），通过 psycopg2 访问。
 
 分层约定：
 
@@ -347,4 +325,6 @@ docker build --build-arg VITE_API_BASE_URL=https://api.example.com/api -t tourpi
 
 ## License
 
-仓库暂未声明开源许可证。如需对外分发，建议补充 `LICENSE`（如 MIT / Apache-2.0）。
+本项目基于 [MIT License](LICENSE) 开源，Copyright (c) 2026 Minghuang Wang。
+
+你可以自由使用、修改、分发本项目代码，包括商业用途，但需保留版权声明与许可声明；软件按“原样”提供，不附带任何明示或暗示的担保。
